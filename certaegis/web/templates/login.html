@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CertAegis — Secure Sign In</title>
+  <link rel="stylesheet" href="/static/app.css"/>
+</head>
+<body class="login-body">
+  <div class="login-grid">
+    <section class="login-hero">
+      <img src="/static/logo.svg" alt="CertAegis" class="login-logo"/>
+      <p class="eyebrow">ENTERPRISE CERTIFICATE LIFECYCLE</p>
+      <h1>Renew every certificate.<br/>Expire nothing.</h1>
+      <p class="lede">ACME + ARI auto-renewal for web apps, IIS, F5, Kubernetes, Entra ID, network devices, and private PKI — gated by Active Directory and split by IT team.</p>
+      <ul class="login-points">
+        <li>RFC 8555 ACME and RFC 9773 Renewal Information</li>
+        <li>AD group access control with team-scoped RBAC</li>
+        <li>Deploy to F5, IIS, NGINX, K8s, Entra, PAN-OS, FortiGate</li>
+      </ul>
+    </section>
+    <section class="login-card">
+      <h2>Sign in</h2>
+      <p class="muted">Domain-joined deployments require membership in <code>CERTAEGIS-Users</code>.</p>
+      {% if error %}<div class="alert">{{ error }}</div>{% endif %}
+      <form method="post" action="/login">
+        <label>Username or UPN</label>
+        <input name="username" autocomplete="username" required placeholder="jsmith or jsmith@corp.local"/>
+        <label>Password</label>
+        <input name="password" type="password" autocomplete="current-password" required/>
+        <button type="submit" class="primary">Enter CertAegis</button>
+      </form>
+      {% if lab_mode %}
+      <p class="lab-note">Lab mode is on. First-run evaluation accounts are written to <code>data/lab-credentials.txt</code> (mode 0600). Disable <code>CERTAEGIS_LAB_MODE</code> and configure LDAP for production.</p>
+      {% endif %}
+      <p class="version">CertAegis {{ version }}</p>
+    </section>
+  </div>
+</body>
+</html>

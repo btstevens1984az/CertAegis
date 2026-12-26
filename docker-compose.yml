@@ -1,0 +1,18 @@
+services:
+  certaegis:
+    build: .
+    container_name: certaegis
+    restart: unless-stopped
+    ports:
+      - "8443:8443"
+    environment:
+      CERTAEGIS_LAB_MODE: "${CERTAEGIS_LAB_MODE:-true}"
+      CERTAEGIS_LDAP_URL: "${CERTAEGIS_LDAP_URL:-}"
+      CERTAEGIS_LDAP_BASE_DN: "${CERTAEGIS_LDAP_BASE_DN:-}"
+      CERTAEGIS_LDAP_BIND_DN: "${CERTAEGIS_LDAP_BIND_DN:-}"
+      CERTAEGIS_LDAP_BIND_PASSWORD: "${CERTAEGIS_LDAP_BIND_PASSWORD:-}"
+      CERTAEGIS_AD_ACCESS_GROUP: "${CERTAEGIS_AD_ACCESS_GROUP:-CERTAEGIS-Users}"
+    volumes:
+      - ./data:/app/data
+    security_opt:
+      - no-new-privileges:true

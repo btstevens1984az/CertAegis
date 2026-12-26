@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>CertAegis Control Plane</title>
+  <link rel="stylesheet" href="/static/app.css"/>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <img src="/static/logo.svg" alt=""/>
+      <div>
+        <strong>CertAegis</strong>
+        <span>Certificate Lifecycle</span>
+      </div>
+    </div>
+    <nav>
+      <button data-view="dashboard" class="active">Command Center</button>
+      <button data-view="inventory">Inventory</button>
+      <button data-view="renewals">Renewals</button>
+      <button data-view="targets">Targets &amp; Connectors</button>
+      <button data-view="discovery">Discovery</button>
+      <button data-view="reports">Reports</button>
+      <button data-view="rbac">Teams &amp; Access</button>
+      <button data-view="audit">Audit Log</button>
+    </nav>
+    <div class="sidebar-foot">
+      <div class="who">
+        <strong>{{ user.display_name }}</strong>
+        <span>{{ user.primary_role }} · {{ user.source }}</span>
+      </div>
+      <form method="post" action="/logout"><button class="ghost" type="submit">Sign out</button></form>
+    </div>
+  </aside>
+
+  <main>
+    <header class="topbar">
+      <div>
+        <p class="eyebrow" id="view-kicker">COMMAND CENTER</p>
+        <h1 id="view-title">Certificate posture at a glance</h1>
+      </div>
+      <div class="top-actions">
+        {% if lab_mode %}<span class="pill warn">LAB MODE</span>{% endif %}
+        <span class="pill ok">ARI SCHEDULER ON</span>
+        <button id="btn-cycle" class="primary">Run renewal cycle</button>
+      </div>
+    </header>
+
+    <section id="view-dashboard" class="view active">
+      <div class="stat-grid" id="stat-grid"></div>
+      <div class="split">
+        <article class="panel">
+          <h2>At-risk certificates</h2>
+          <div id="risk-table"></div>
+        </article>
+        <article class="panel">
+          <h2>Expiry horizon</h2>
+          <div id="horizon" class="horizon"></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-inventory" class="view">
+      <div class="toolbar">
+        <input id="search" placeholder="Search CN, SAN, issuer…"/>
+        <button id="btn-issue" class="primary">Issue certificate</button>
+      </div>
+      <article class="panel"><div id="inventory-table"></div></article>
+    </section>
+
+    <section id="view-renewals" class="view">
+      <article class="panel">
+        <h2>Renewal jobs</h2>
+        <div id="jobs-table"></div>
+      </article>
+    </section>
+
+    <section id="view-targets" class="view">
+      <div class="connector-grid" id="connector-grid"></div>
+      <article class="panel">
+        <h2>Bound targets</h2>
+        <div id="targets-table"></div>
+      </article>
+    </section>
+
+    <section id="view-discovery" class="view">
+      <article class="panel">
+        <h2>TLS discovery</h2>
+        <p class="muted">Scan any host and port to inventory the live certificate, SANs, issuer, and days remaining.</p>
+        <div class="toolbar">
+          <input id="scan-host" placeholder="hostname or IP"/>
+          <input id="scan-port" value="443" style="max-width:100px"/>
+          <button id="btn-scan" class="primary">Scan</button>
+        </div>
+        <pre id="scan-result" class="scan-result">No scan yet.</pre>
+      </article>
+    </section>
+
+    <section id="view-reports" class="view">
+      <div class="toolbar">
+        <a class="primary" href="/api/reports/export.csv">Export CSV</a>
+        <a class="ghost" href="/api/reports/export.json">Export JSON</a>
+      </div>
+      <div class="split">
+        <article class="panel"><h2>Team exposure</h2><div id="team-report"></div></article>
+        <article class="panel"><h2>Algorithms</h2><div id="algo-report"></div></article>
+      </div>
+      <article class="panel"><h2>Compliance</h2><div id="compliance-report"></div></article>
+    </section>
+
+    <section id="view-rbac" class="view">
+      <article class="panel">
+        <h2>Active Directory group map</h2>
+        <p class="muted">Users must belong to <code>CERTAEGIS-Users</code> (configurable) before any role is granted. Additional groups split duties across IT teams.</p>
+        <div id="rbac-table"></div>
+      </article>
+    </section>
+
+    <section id="view-audit" class="view">
+      <article class="panel"><div id="audit-table"></div></article>
+    </section>
+  </main>
+
+  <dialog id="issue-dialog">
+    <form method="dialog" id="issue-form">
+      <h2>Issue certificate</h2>
+      <label>Common name</label>
+      <input name="common_name" required placeholder="app.corp.example"/>
+      <label>SANs (comma separated)</label>
+      <input name="sans" placeholder="app.corp.example, www.corp.example"/>
+      <label>Team</label>
+      <input name="team" value="Platform"/>
+      <label>Validity (days)</label>
+      <input name="days" type="number" value="90"/>
+      <div class="dialog-actions">
+        <button value="cancel" class="ghost">Cancel</button>
+        <button value="ok" class="primary">Issue</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
